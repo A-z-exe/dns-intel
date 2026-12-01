@@ -5,7 +5,7 @@ A powerful DNS reconnaissance, asset discovery, and monitoring platform built fo
 
 ![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?style=flat&logo=python&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-green?style=flat)
-![Version](https://img.shields.io/badge/Version-v0.2.0-orange?style=flat)
+![Version](https://img.shields.io/badge/Version-v0.2.1-orange?style=flat)
 ![Status](https://img.shields.io/badge/Status-Active%20Development-blue?style=flat)
 ![CI](https://github.com/A-z-exe/dns-intel/actions/workflows/ci.yml/badge.svg)
 
