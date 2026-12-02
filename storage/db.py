@@ -77,6 +77,9 @@ def compare_results(domain: str, scan_type: str) -> Optional[Dict]:
         "dns": "records",
         "subdomains": "subdomains",
         "cert": "subdomains",
+        "txt_records": "records",
+        "cert_expiry": "certificates",
+        "whois_expiry": "expiry_date",
     }
     key = key_map.get(scan_type, "subdomains")
 
