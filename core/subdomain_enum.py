@@ -6,6 +6,41 @@ from datetime import datetime
 import concurrent.futures
 
 
+_BUNDLED_WORDLIST = [
+    "www", "mail", "ftp", "api", "dev", "staging", "test", "admin",
+    "portal", "vpn", "ssh", "smtp", "pop", "imap", "ns1", "ns2",
+    "blog", "shop", "cdn", "static", "media", "img", "assets",
+    "app", "mobile", "m", "beta", "alpha", "login", "auth", "oauth",
+    "dashboard", "panel", "secure", "git", "gitlab", "jenkins", "ci",
+    "docs", "support", "help", "status", "monitor", "grafana",
+    "db", "database", "mysql", "postgres", "redis", "mongo",
+    "internal", "intranet", "corp", "office", "remote", "vpn2",
+    "web", "proxy", "backup", "cache", "search", "news", "forum",
+    "analytics", "billing", "click", "devops", "docker", "email",
+    "events", "files", "gateway", "hadoop", "hub", "images",
+    "infra", "jenkins", "job", "jira", "kafka", "kube", "ldap",
+    "linux", "logs", "master", "metrics", "mirror", "mqtt",
+    "mysql", "net", "nginx", "node", "nagios", "oracle",
+    "pma", "phpmyadmin", "prod", "project", "push", "rabbitmq",
+    "rpc", "saml", "sandbox", "script", "sftp", "siemens", "sso",
+    "stage", "stream", "svn", "team", "telnet", "trac",
+    "udp", "upload", "video", "voip", "vpn", "wiki", "work",
+    "ws", "xml", "yarn", "zabbix",
+]
+
+
+def fetch_wordlist(url: str = "https://raw.githubusercontent.com/rayml/security-list/master/subdomains.txt") -> List[str]:
+    """Download a subdomain wordlist from a remote source. Falls back to bundled list."""
+    try:
+        resp = requests.get(url, timeout=10)
+        if resp.status_code == 200 and resp.text.strip():
+            lines = [line.strip().lower() for line in resp.text.splitlines() if line.strip()]
+            return sorted(set(lines))
+    except Exception:
+        pass
+    return _BUNDLED_WORDLIST
+
+
 @dataclass
 class SubdomainResult:
     domain: str
@@ -15,16 +50,7 @@ class SubdomainResult:
     error: Optional[str] = None
 
 
-WORDLIST = [
-    "www", "mail", "ftp", "api", "dev", "staging", "test", "admin",
-    "portal", "vpn", "ssh", "smtp", "pop", "imap", "ns1", "ns2",
-    "blog", "shop", "cdn", "static", "media", "img", "assets",
-    "app", "mobile", "m", "beta", "alpha", "login", "auth", "oauth",
-    "dashboard", "panel", "secure", "git", "gitlab", "jenkins", "ci",
-    "docs", "support", "help", "status", "monitor", "grafana",
-    "db", "database", "mysql", "postgres", "redis", "mongo",
-    "internal", "intranet", "corp", "office", "remote", "vpn2",
-]
+WORDLIST = _BUNDLED_WORDLIST
 
 
 def _check_subdomain(subdomain: str, domain: str) -> Optional[dict]:

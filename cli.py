@@ -12,7 +12,8 @@ from monitor.watcher import watch
 from core.dns_lookup import dns_lookup, reverse_dns, get_ip
 from core.cert_transparency import cert_search
 from core.asn_lookup import asn_lookup
-from core.subdomain_enum import subdomain_enum
+from core.subdomain_enum import subdomain_enum, fetch_wordlist
+from core.whois_lookup import whois_lookup
 from graph.domain_graph import build_graph
 from storage.db import save_result, get_history, compare_results
 
@@ -97,8 +98,18 @@ def cmd_asn(args):
 
 def cmd_sub(args):
     print_section(f"Subdomain Enumeration — {args.domain}")
+    wordlist = None
+    if getattr(args, '"wordlist"', None):
+        try:
+            with open(args.wordlist) as f:
+                wordlist = [line.strip().lower() for line in f if line.strip()]
+        except Exception as e:
+            print(f"{RED}Error loading wordlist: {e}{RESET}")
+            return
+    elif getattr(args, '"fetch"', False):
+        wordlist = fetch_wordlist()
     print(f"  {YELLOW}Running... (this may take a moment){RESET}")
-    result = subdomain_enum(args.domain)
+    result = subdomain_enum(args.domain, wordlist=wordlist)
     if result.error:
         print(f"{RED}Error: {result.error}{RESET}")
         return
@@ -107,6 +118,28 @@ def cmd_sub(args):
         ips = ", ".join(sub["ips"])
         print(f"  {GREEN}•{RESET} {sub['subdomain']:<40} {CYAN}{ips}{RESET}")
     save_result(args.domain, "subdomains", asdict(result))
+
+
+def cmd_whois(args):
+    print_section(f"WHOIS Lookup — {args.domain}")
+    result = whois_lookup(args.domain)
+    if result.error:
+        print(f"{RED}Error: {result.error}{RESET}")
+        return
+    if args.output == "json":
+        save_result(args.domain, "whois", asdict(result))
+        print(json.dumps(asdict(result), indent=2))
+    else:
+        print(f"  Registrar       : {GREEN}{result.registrar or "N/A"}{RESET}")
+        print(f"  Created Date    : {result.created_date or "N/A"}")
+        print(f"  Expiry Date     : {result.expiry_date or "N/A"}")
+        print(f"  Updated Date    : {result.updated_date or "N/A"}")
+        print(f"  Status          : {result.status or "N/A"}")
+        if result.nameservers:
+            print(f"  Nameservers:")
+            for ns in result.nameservers:
+                print(f"    • {ns}")
+        save_result(args.domain, "whois", asdict(result))
 
 
 def cmd_graph(args):
@@ -221,13 +254,19 @@ def main():
 
     p_sub = sub.add_parser("sub", help="Subdomain enumeration")
     p_sub.add_argument("domain")
+    p_sub.add_argument("--wordlist", help="Path to custom wordlist file")
+    p_sub.add_argument("--fetch", action="store_true", help="Fetch remote wordlist from GitHub")
+
+    p_whois = sub.add_parser("whois", help="WHOIS lookup")
+    p_whois.add_argument("domain")
+    p_whois.add_argument("--output", choices=["text", "json"], default="text", help="Output format")
 
     p_graph = sub.add_parser("graph", help="Build domain relationship graph")
     p_graph.add_argument("domain")
 
     p_compare = sub.add_parser("compare", help="Compare scan results over time")
     p_compare.add_argument("domain")
-    p_compare.add_argument("--type", default="subdomains", choices=["dns", "subdomains", "cert"])
+    p_compare.add_argument("--type", default="subdomains", choices=["dns", "subdomains", "cert", "txt_records", "cert_expiry", "whois_expiry"])
 
     p_full = sub.add_parser("full", help="Full recon on a domain")
     p_full.add_argument("domain")
@@ -235,7 +274,7 @@ def main():
     p_monitor = sub.add_parser("monitor", help="Monitor DNS changes and alert via Telegram")
     p_monitor.add_argument("domain")
     p_monitor.add_argument("--interval", type=int, default=3600, help="Check interval in seconds")
-    p_monitor.add_argument("--type", default="dns", choices=["dns", "subdomains", "cert"])
+    p_monitor.add_argument("--type", default="dns", choices=["dns", "subdomains", "cert", "txt_records", "cert_expiry", "whois_expiry"])
 
     args = parser.parse_args()
 
@@ -245,6 +284,7 @@ def main():
         "cert": cmd_cert,
         "asn": cmd_asn,
         "sub": cmd_sub,
+        "whois": cmd_whois,
         "graph": cmd_graph,
         "compare": cmd_compare,
         "full": cmd_full,
