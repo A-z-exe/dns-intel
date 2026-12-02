@@ -10,6 +10,13 @@ A powerful DNS reconnaissance, asset discovery, and monitoring platform built fo
 ![CI](https://github.com/A-z-exe/dns-intel/actions/workflows/ci.yml/badge.svg)
 
 ---
+## 📦 Related Projects
+
+- [**BugBountyToolkit (BBT)**](https://github.com/A-z-exe/BugBountyToolkit) — Full-scope bug bounty automation toolkit (v2.6.0)
+- [**SchnellVPN**](https://github.com/A-z-exe/SchnellVPN) — Privacy-focused Xray-core VPN client
+- [**bbt-os**](https://github.com/A-z-exe/bbt-os) — Kali Linux provisioning overlay for security workstations
+
+Part of the A-z-exe ecosystem: recon → enumeration → assessment.
 
 ## 🚀 Overview
 
