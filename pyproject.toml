@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dns-intel"
+description = "DNS reconnaissance, asset discovery, and monitoring platform"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "AmirHossein Zarei (A-z-exe)" }]
+keywords = ["dns", "reconnaissance", "asset-discovery", "certificate-transparency", "subdomain-enumeration"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Topic :: Security",
+    "Topic :: Internet :: Name Service (DNS)",
+]
+dependencies = [
+    "dnspython>=2.4.0",
+    "requests>=2.31.0",
+    "python-dotenv>=1.0.0",
+    "python-whois>=1.1.0",
+]
+dynamic = ["version"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "ruff>=0.5"]
+
+[project.scripts]
+dns-intel = "cli:main"
+
+[project.urls]
+Homepage = "https://github.com/A-z-exe/dns-intel"
+Repository = "https://github.com/A-z-exe/dns-intel"
+
+[tool.setuptools]
+packages = ["core", "monitor", "graph", "storage"]
+
+[tool.setuptools.dynamic]
+version = { attr = "cli.__version__" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py39"
+line-length = 100
+src = ["."]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B"]
+ignore = ["E501"]

@@ -4,6 +4,8 @@ import json
 import sys
 from dataclasses import asdict
 
+__version__ = "0.3.0"
+
 if hasattr(sys.stdout, "reconfigure"):
     # The banner uses box-drawing characters; legacy Windows codepages crash on them.
     sys.stdout.reconfigure(encoding="utf-8")
